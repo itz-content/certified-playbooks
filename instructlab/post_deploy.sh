@@ -8,22 +8,9 @@ echo Variables from reservation:
 cat ./post_deploy_variables.json
 
 post_deploy_variables="post_deploy_variables.json"
-test_user_exit_key1=$(jq -r '.variables.test_user_exit_key2' "$post_deploy_variables")
-test_user_exit_key2=$(jq -r '.variables.test_user_exit_key2' "$post_deploy_variables")
-echo test_user_exit_key1: ${test_user_exit_key1}
-echo test_user_exit_key2: ${test_user_exit_key2}
-
-
-echo '{"greeting": "hello world"}' | jq > output.json
-
-output_json="output.json"
-greeting=$(jq -r '.greeting' "$output_json")
-
-echo ${greeting}  
-
-cat > ./post_deploy_text_output.txt <<EOF
-<style> .additionalInstructions { font-family: Arial, sans-serif; margin: 20px; } .additionalInstructions h4 { font-size: 1.2em; font-weight: normal; background-color: #002d9c; border: 1px solid #b6dfc5; padding: 10px; border-radius: 5px; color: #dde1e6; } .additionalInstructions .bold { font-weight: bold; color: #ffffff; } .additionalInstructions table { width: 100%; border-collapse: collapse; margin-top: 15px; } .additionalInstructions td { border: 1px solid #cce3d0; padding: 12px; font-size: 0.95em; background-color: #d0e2ff; } .additionalInstructions tr:nth-child(even) td { background-color: #f1f9f4; } </style> <div class="additionalInstructions" id="additionalInstructions"> <h4><span class="bold">**Techzone Samples**"</span></h4> <table> <tbody><tr><td colspan="100%"><div> <h2>Instance URL</h2> <ul> <li>${greeting}</li> </ul></td></tr> <tr><td colspan="100%"><div> <h2>Username</h2></td></tr></tbody></table> </div>
-EOF
+ilab_version=$(jq -r '.variables.ilab_version' "$post_deploy_variables")
+ssh_port=2223
+echo ilab_version: ${ilab_version}
 
 # ------------------------------------------------------------------
 #        Security Patch
@@ -44,8 +31,8 @@ case $ID in
     DEBIAN_FRONTEND=noninteractive apt-get -y install openssh-server
     ;;
 esac
-semanage port -a -t ssh_port_t -p tcp ${var.ssh_port}      
-sed -i '5iPort ${var.ssh_port}' /etc/ssh/sshd_config
+semanage port -a -t ssh_port_t -p tcp ${ssh_port}      
+sed -i '5iPort ${ssh_port}' /etc/ssh/sshd_config
 sed -i '6iPermitRootLogin no' /etc/ssh/sshd_config
 sed -i '7iPasswordAuthentication no' /etc/ssh/sshd_config
 echo $VERSION_ID | grep -Eq "9.0|9.1|9.2|9.3"
@@ -109,18 +96,22 @@ pip cache remove llama_cpp_python
 pip install GitPython
 
 # GPU all arch
-pip install instructlab -C cmake.args="-DLLAMA_CUBLAS=on -DCMAKE_CUDA_ARCHITECTURES=all-major"
+pip install instructlab -C cmake.args="-DLLAMA_CUBLAS=on -DCMAKE_CUDA_ARCHITECTURES=all-major" 
 
 # vllm
 # pip install vllm@git+https://github.com/opendatahub-io/vllm@2024.08.01
 
 # no GPU
-# pip install git+https://github.com/instructlab/instructlab.git@${var.ilab_version} --extra-index-url=https://download.pytorch.org/whl/cpu
+# pip install git+https://github.com/instructlab/instructlab.git@${ilab_version} --extra-index-url=https://download.pytorch.org/whl/cpu
 
 #serve up the model
-ilab config init --non-interactive
+ILABCONFIG=`ilab config init --non-interactive`
 ilab model download --repository instructlab/granite-7b-lab-GGUF --filename granite-7b-lab-Q4_K_M.gguf
 ilab model download --repository instructlab/merlinite-7b-lab-GGUF --filename merlinite-7b-lab-Q4_K_M.gguf
+
+cat > ./post_deploy_text_output.txt <<EOF
+<style> .additionalInstructions { font-family: Arial, sans-serif; margin: 20px; } .additionalInstructions h4 { font-size: 1.2em; font-weight: normal; background-color: #002d9c; border: 1px solid #b6dfc5; padding: 10px; border-radius: 5px; color: #dde1e6; } .additionalInstructions .bold { font-weight: bold; color: #ffffff; } .additionalInstructions table { width: 100%; border-collapse: collapse; margin-top: 15px; } .additionalInstructions td { border: 1px solid #cce3d0; padding: 12px; font-size: 0.95em; background-color: #d0e2ff; } .additionalInstructions tr:nth-child(even) td { background-color: #f1f9f4; } </style> <div class="additionalInstructions" id="additionalInstructions"> <h4><span class="bold">**Instructlab Opensource**"</span></h4> <table> <tbody><tr><td colspan="100%"><div> <h2>Configuration Output</h2> <ul> <li>${ILABCONFIG}</li> </ul></td></tr></tbody></table> </div>
+EOF
 
 # ------------------------------------------------------------------
 #        Setup of flows <DISABLED>
