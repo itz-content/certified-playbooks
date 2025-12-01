@@ -16,8 +16,8 @@ echo ilab_version: ${ilab_version}
 #        Security Patch
 # ------------------------------------------------------------------
 
-echo 'root:${random_string.password.result}' | chpasswd
-echo 'itzuser:${random_string.password.result}' | chpasswd
+#echo 'root:${random_string.password.result}' | chpasswd
+#echo 'itzuser:${random_string.password.result}' | chpasswd
 source /etc/os-release
 case $ID in
   "rhel")
