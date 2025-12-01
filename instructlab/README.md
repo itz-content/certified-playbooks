@@ -1,4 +1,4 @@
-# Repository: certified-install-concert
+# Repository: certified-playbooks/instructlab
 
 ## Purpose
 
