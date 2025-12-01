@@ -1,0 +1,23 @@
+repos:
+-   repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.6.0
+    hooks:
+    -   id: check-yaml
+    -   id: end-of-file-fixer
+    -   id: trailing-whitespace
+- repo: https://github.com/ibm/detect-secrets
+  rev: 0.13.1+ibm.62.dss
+  hooks:
+    - id: detect-secrets
+      name: Detect secrets
+      description: Detects high entropy strings that are likely to be passwords.
+      entry: detect-secrets-hook
+      language: python
+      files: \.
+      args: ["--baseline", ".secrets.baseline"]
+- repo: https://github.com/compilerla/conventional-pre-commit
+  rev: v4.2.0
+  hooks:
+    - id: conventional-pre-commit
+      stages: [commit-msg]
+      args: []
