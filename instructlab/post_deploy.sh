@@ -13,65 +13,6 @@ ssh_port=2223
 echo ilab_version: ${ilab_version}
 
 # ------------------------------------------------------------------
-#        Security Patch
-# ------------------------------------------------------------------
-
-#echo 'root:${random_string.password.result}' | chpasswd
-#echo 'itzuser:${random_string.password.result}' | chpasswd
-source /etc/os-release
-case $ID in
-  "rhel")
-    dnf -y update openssh-server
-    ;;
-  "sles")
-    zypper update -y openssh-server
-    ;;
-  "ubuntu")
-    apt update
-    DEBIAN_FRONTEND=noninteractive apt-get -y install openssh-server
-    ;;
-esac
-semanage port -a -t ssh_port_t -p tcp ${ssh_port}      
-sed -i '5iPort ${ssh_port}' /etc/ssh/sshd_config
-sed -i '6iPermitRootLogin no' /etc/ssh/sshd_config
-sed -i '7iPasswordAuthentication no' /etc/ssh/sshd_config
-echo $VERSION_ID | grep -Eq "9.0|9.1|9.2|9.3"
-if [[ $? == 0 ]] ; then
-  sed -i '8iLoginGraceTime 0' /etc/ssh/sshd_config
-  cat > /usr/local/libexec/close_non_finished_ssh_connections.sh <<EOF
-#!/bin/sh
-TIMEOUT=\$${1:-120}
-export LANG=C
-
-PIDS=()
-
-for pid in \$(pgrep -x sshd); do
-  if [[ \$(readlink -f /proc/\$pid/exe) == /usr/sbin/sshd ]] && \\
-     tr -d '\0' < /proc/\$pid/cmdline 2>/dev/null | grep -Eq "^sshd: (\[accepted\]|unknown)"; then
-      PIDS+=( \$pid )
-  fi
-done
-
-now=\$(date +%s)
-up_to_epoch=\$((\$now - \$TIMEOUT))
-
-for pid in \$PIDS; do
-  last_access=\$(stat -c %Y /proc/\$pid 2>/dev/null)
-  if [ \$${last_access:-\$now} -lt \$up_to_epoch ]; then
-      kill \$pid 2>/dev/null
-  fi
-done
-EOF
-  chmod +x /usr/local/libexec/close_non_finished_ssh_connections.sh
-  restorecon -Fv /usr/local/libexec/close_non_finished_ssh_connections.sh
-  cat > /etc/cron.d/close_non_finished_ssh_connections <<EOF
-*/2 * * * * root /usr/local/libexec/close_non_finished_ssh_connections.sh
-EOF
-fi
-systemctl restart sshd
-
-
-# ------------------------------------------------------------------
 #        Setup of instructlab in RHEL 
 # ------------------------------------------------------------------
 
