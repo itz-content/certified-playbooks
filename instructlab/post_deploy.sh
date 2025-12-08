@@ -24,6 +24,7 @@ sudo dnf install -y g++ gcc make pip python3.11 python3.11-devel git
 pip install --upgrade pip
 
 # create directory if it doesn't exist
+cd /
 mkdir -p instructlab
 cd instructlab
 
