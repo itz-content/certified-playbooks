@@ -8,19 +8,26 @@
 #
 # add (import) cp4d user from attached SCIM or LDAP source
 #
-# Version 3.3 2024-03-04
+# Version 4.0 2024-03-04
 # David Druker, IBM
+# Ben Foulkes, IBM
 
+echo Variables from reservation:
+cat ./post_deploy_variables.json
 
-# usage: add_cp4d_user.sh $FQDN $TOKEN_TYPE $TOKEN $DISPLAY_NAME $USERID $ROLES
+post_deploy_variables="post_deploy_variables.json"
+FQDN=$(jq -r '.variables.fqdn' "$post_deploy_variables")
+TOKEN_TYPE=$(jq -r '.variables.token_type' "$post_deploy_variables")
+TOKEN=$(jq -r '.variables.token' "$post_deploy_variables")
+USERID=$(jq -r '.deployment.requester_id' "$post_deploy_variables")
+GROUP=$(jq -r '.variables.group' "$post_deploy_variables")
+TECHZONETOKEN=$(jq -r '.variables.techzonetoken' "$post_deploy_variables")
 
-FQDN="${1}"; echo "FQDN = ${FQDN}"
-TOKEN_TYPE="${2}"; echo "TOKEN_TYPE = ${TOKEN_TYPE}"
-TOKEN="${3}"; echo "TOKEN = ${TOKEN}"
-USERID="${4}"; echo "USERID = ${USERID}"
-GROUP="${5}"; echo  "GROUP = ${GROUP}"
-TECHZONETOKEN="${6}"; echo "TECHZONETOKEN = xxxx"
+echo Requestor: ${requester_id}
 
+echo  ${tzvmssh}  
+echo ${tz_vm_ip}
+echo ${tz_vm_ssh_port}
 
 #-------------functions--------------
 function createDisplayName() {
@@ -155,3 +162,7 @@ else
     enableUser
     addUserToGroup
 fi
+
+cat > ./post_deploy_text_output.txt <<EOF
+<style> .additionalInstructions { font-family: Arial, sans-serif; margin: 20px; } .additionalInstructions h4 { font-size: 1.2em; font-weight: normal; background-color: #002d9c; border: 1px solid #b6dfc5; padding: 10px; border-radius: 5px; color: #dde1e6; } .additionalInstructions .bold { font-weight: bold; color: #ffffff; } .additionalInstructions table { width: 100%; border-collapse: collapse; margin-top: 15px; } .additionalInstructions td { border: 1px solid #cce3d0; padding: 12px; font-size: 0.95em; background-color: #d0e2ff; } .additionalInstructions tr:nth-child(even) td { background-color: #f1f9f4; } </style> <div class="additionalInstructions" id="additionalInstructions"> <h4><span class="bold">**Techzone CP4D Model Home access results**"</span></h4> <table> <tbody><tr><td colspan="100%"><div> <h2>Instance URL</h2> <ul> <li>${access_url}</li> </ul></td></tr> <tr><td colspan="100%"><div> <h2>Status</h2> <ul> <li>${userStatus}</td></tr><tr><td colspan="100%"><div>  </ul></td></tr></tbody></table> </div>
+EOF
