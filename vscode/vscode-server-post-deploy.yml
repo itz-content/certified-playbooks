@@ -1,0 +1,99 @@
+---
+- name: Install Visual Studio Code Server on Red Hat 9.6
+  hosts: all
+  become: true
+  gather_facts: true
+  
+  vars:
+    vscode_repo_key_url: "https://packages.microsoft.com/keys/microsoft.asc"
+    vscode_repo_file: "/etc/yum.repos.d/vscode.repo"
+    
+  tasks:
+    - name: Verify Red Hat version
+      ansible.builtin.assert:
+        that:
+          - ansible_distribution == "RedHat"
+          - ansible_distribution_major_version == "9"
+        fail_msg: "This playbook is designed for Red Hat 9.x"
+        success_msg: "Red Hat {{ ansible_distribution_version }} detected"
+
+    - name: Import Microsoft GPG key
+      ansible.builtin.rpm_key:
+        state: present
+        key: "{{ vscode_repo_key_url }}"
+      register: gpg_key_import
+      retries: 3
+      delay: 5
+      until: gpg_key_import is succeeded
+
+    - name: Add Visual Studio Code repository
+      ansible.builtin.yum_repository:
+        name: code
+        description: Visual Studio Code
+        baseurl: https://packages.microsoft.com/yumrepos/vscode
+        enabled: true
+        gpgcheck: true
+        gpgkey: "{{ vscode_repo_key_url }}"
+        state: present
+      register: repo_added
+
+    - name: Update yum cache
+      ansible.builtin.dnf:
+        update_cache: true
+      when: repo_added is changed
+
+    - name: Install required dependencies
+      ansible.builtin.dnf:
+        name:
+          - mesa-libGL
+          - libXScrnSaver
+          - libsecret
+        state: present
+      register: deps_installed
+
+    - name: Install Visual Studio Code
+      ansible.builtin.dnf:
+        name: code
+        state: present
+      register: vscode_installed
+
+    - name: Verify VS Code installation
+      ansible.builtin.command: code --version
+      register: vscode_version
+      changed_when: false
+      failed_when: vscode_version.rc != 0
+
+    - name: Display VS Code version
+      ansible.builtin.debug:
+        msg: "Visual Studio Code {{ vscode_version.stdout_lines[0] }} installed successfully"
+
+    - name: Check if VS Code Server is installed
+      ansible.builtin.stat:
+        path: /usr/bin/code
+      register: vscode_binary
+
+    - name: Reference README for startup instructions
+      ansible.builtin.debug:
+        msg: "For VS Code Server startup instructions, please refer to vscode/VSCODE_SERVER_README.md"
+      when: vscode_binary.stat.exists
+
+    - name: Start VS Code Server
+      ansible.builtin.shell: |
+        nohup /usr/bin/code serve-web --host 0.0.0.0 --port 8080 > /tmp/vscode-server.log 2>&1 &
+      args:
+        executable: /bin/bash
+      when: vscode_binary.stat.exists
+      changed_when: false
+
+    - name: Display installation summary
+      ansible.builtin.debug:
+        msg:
+          - "=========================================="
+          - "VS Code Installation Complete"
+          - "=========================================="
+          - "VS Code Version: {{ vscode_version.stdout_lines[0] }}"
+          - "Binary Location: /usr/bin/code"
+          - ""
+          - "For startup instructions and service setup, please refer to:"
+          - "  vscode/VSCODE_SERVER_README.md"
+          - "=========================================="
