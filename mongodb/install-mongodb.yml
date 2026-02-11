@@ -150,6 +150,14 @@
           .additionalInstructions tr:nth-child(even) td {
             background-color: #f1f9f4;
           }
+           .additionalInstructions code, pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-x: auto;
+            display: block;
+            background-color: #f4f4f4;
+            padding: 10px;
+          }
           </style>
           <div class="additionalInstructions" id="additionalInstructions">
             <h4><span class="bold">MongoDB Community Edition Installation</span></h4>
@@ -170,9 +178,9 @@
                       </ul>
                       <h3>Next Steps:</h3>
                       <ul>
-                        <li>Connect via mongosh: <CodeSnippet feedback="Copied to clipboard" type="inline">mongosh mongodb://{{ mongodb_ip }}:{{ mongodb_port }}</CodeSnippet></li>
-                        <li>Check logs: <CodeSnippet feedback="Copied to clipboard" type="inline">tail -f /var/log/mongodb/mongod.log</CodeSnippet></li>
-                        <li>Verify service: <CodeSnippet feedback="Copied to clipboard" type="inline">systemctl status mongod</CodeSnippet></li>
+                        <li>Connect via mongosh: <code>mongosh mongodb://{{ mongodb_ip }}:{{ mongodb_port }}</code></li>
+                        <li>Check logs: <code>tail -f /var/log/mongodb/mongod.log</code></li>
+                        <li>Verify service: <code>systemctl status mongod</code></li>
                       </ul>
                     </div>
                   </td>
