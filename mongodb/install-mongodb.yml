@@ -46,6 +46,15 @@
         group: mongod
         mode: '0755'
 
+    - name: Configure MongoDB bind IP in /etc/mongod.conf
+      ansible.builtin.lineinfile:
+        path: /etc/mongod.conf
+        regexp: '^(\s*)bindIp:'
+        line: '  bindIp: {{ mongodb_bind_ip }}'
+        state: present
+        backup: true
+      notify: Restart MongoDB
+
     - name: Start MongoDB service
       ansible.builtin.systemd:
         name: mongod
@@ -172,3 +181,10 @@
             </table>
           </div>
         mode: '0644'
+
+  handlers:
+    - name: Restart MongoDB
+      ansible.builtin.systemd:
+        name: mongod
+        state: restarted
+        daemon_reload: true
