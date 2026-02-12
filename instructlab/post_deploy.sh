@@ -51,7 +51,7 @@ ILABCONFIG=`ilab config init --non-interactive`
 ilab model download --repository instructlab/granite-7b-lab-GGUF --filename granite-7b-lab-Q4_K_M.gguf
 ilab model download --repository instructlab/merlinite-7b-lab-GGUF --filename merlinite-7b-lab-Q4_K_M.gguf
 
-cat > ../post_deploy_text_output.txt <<EOF
+cat > ~/post_deploy/post_deploy_text_output.txt <<EOF
 <style> .additionalInstructions { font-family: Arial, sans-serif; margin: 20px; } .additionalInstructions h4 { font-size: 1.2em; font-weight: normal; background-color: #002d9c; border: 1px solid #b6dfc5; padding: 10px; border-radius: 5px; color: #dde1e6; } .additionalInstructions .bold { font-weight: bold; color: #ffffff; } .additionalInstructions table { width: 100%; border-collapse: collapse; margin-top: 15px; } .additionalInstructions td { border: 1px solid #cce3d0; padding: 12px; font-size: 0.95em; background-color: #d0e2ff; } .additionalInstructions tr:nth-child(even) td { background-color: #f1f9f4; } </style> <div class="additionalInstructions" id="additionalInstructions"> <h4><span class="bold">**Instructlab Opensource**"</span></h4> <table> <tbody><tr><td colspan="100%"><div> <h2>Configuration Output</h2> <ul> <li>${ILABCONFIG}</li> </ul></td></tr></tbody></table> </div>
 EOF
 
